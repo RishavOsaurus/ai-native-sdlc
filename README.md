@@ -45,7 +45,7 @@ The rest of this page is the full story behind those choices.
 
 I built a software development lifecycle that sits above every project I make with Claude Code: a set of skills and hooks, designed to be stack-agnostic, usable solo or in a team, and resistant to the two failure modes that make most "AI process" setups fall apart: being too generic to actually catch anything, or being so heavy nobody follows them past the first week.
 
-It isn't theoretical any more. Over three days I used it to build [Watch Together](https://github.com/RishavOsaurus/watch-together), a self-hosted app where two people watch a movie together over Tailscale with a voice/video call, shared controls and chat. This is the story of how the process was built, what it borrows from, what building a real app with it taught me, and what it does today.
+It isn't theoretical any more. Over three days I used it to build Watch Together, a self-hosted app where two people watch a movie together over Tailscale with a voice/video call, shared controls and chat. This is the story of how the process was built, what it borrows from, what building a real app with it taught me, and what it does today.
 
 ## Why this exists
 
