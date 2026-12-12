@@ -9,7 +9,7 @@ Native `/init` is great when there's code to inspect. It has nothing to go on in
 
 ## Prerequisite: jq
 
-The guardrail hooks in `.claude/hooks/` (protected paths, test protection, production gate) read their input with `jq`. Before anything else, run `command -v jq`. If it isn't found, stop and tell the user plainly: **"jq isn't installed, so the guardrail hooks can't check anything. Edits will be blocked until it's installed."** Offer to install it (Windows: `winget install jqlang.jq`; macOS: `brew install jq`; Debian/Ubuntu: `sudo apt install jq`), and remind them Claude Code must be restarted afterwards so the hooks pick up the new PATH. Don't continue this skill's work until jq is available, unless the user explicitly says to go ahead without it.
+The guardrail hooks in `.claude/hooks/` (protected paths, test protection, production gate) read their input with `jq`; in OpenCode, `.opencode/plugins/sdlc-guardrails.js` runs the same scripts. Before anything else, run `command -v jq`. If it isn't found, stop and tell the user plainly: **"jq isn't installed, so the guardrail hooks can't check anything. Edits will be blocked until it's installed."** Offer to install it (Windows: `winget install jqlang.jq`; macOS: `brew install jq`; Debian/Ubuntu: `sudo apt install jq`), and remind them to restart Claude Code (or OpenCode) afterwards so the hooks pick up the new PATH. Don't continue this skill's work until jq is available, unless the user explicitly says to go ahead without it.
 
 ## Step 1 — Check current state
 
@@ -30,6 +30,8 @@ Don't leave a section empty just because nothing was found — ask directly, one
 - **Architecture**: if there's no code yet, don't force an answer — write "Architecture: not yet established — revisit after the first /plan + /implement cycle" instead of inventing structure for code that doesn't exist
 
 ## Step 4 — Write CLAUDE.md
+
+The same file serves OpenCode: it reads `CLAUDE.md` in any directory without an `AGENTS.md`. Don't create an `AGENTS.md` alongside it unless the user asks, or the two will drift apart.
 
 Prefix exactly with:
 ```

@@ -5,7 +5,7 @@ Mode: {{solo|team}}
 > If anything in this file conflicts with a request, say so and ask — never quietly pick one over the other.
 
 ## Baseline principles (default — edit or remove any of these, don't just accept blindly)
-1. No secrets or credentials are ever committed, logged, or printed — including in test fixtures. *(partially mechanical: see `.claude/settings.json` permissions.deny)*
+1. No secrets or credentials are ever committed, logged, or printed — including in test fixtures. *(partially mechanical: see `.claude/settings.json` permissions.deny, and in OpenCode the secrets check in `.opencode/plugins/sdlc-guardrails.js`)*
 2. No merge or ship with failing tests or lint. *(mechanical: `/release` re-runs these and stops on red)*
 3. A bug fix never edits the test that proves the bug — fix the code, not the test. *(mechanical: `test-protect.sh` hook, override with `ALLOW_TEST_EDIT=1` when a test genuinely needs changing)*
 4. A production deploy never runs without explicit confirmation. *(mechanical: `production-gate.sh` hook requires `RELEASE_APPROVAL`)*

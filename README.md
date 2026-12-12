@@ -1,8 +1,8 @@
 # Building an AI-native SDLC, one guardrail at a time
 
-A software development lifecycle for [Claude Code](https://claude.com/claude-code), built from skills and hooks: every change goes from a written intent to a spec, a plan, the code, a review and a release, and the rules that matter most are enforced by hooks rather than left to memory.
+A software development lifecycle for [Claude Code](https://claude.com/claude-code) and [OpenCode](https://opencode.ai), built from skills and hooks: every change goes from a written intent to a spec, a plan, the code, a review and a release, and the rules that matter most are enforced by hooks rather than left to memory.
 
-## Use it
+## Use it with Claude Code
 
 1. Copy the `.claude/` folder into the root of your project (merge it if you already have one).
 2. Install `jq`, which the hooks need: `winget install jqlang.jq` (Windows), `brew install jq` (macOS) or `sudo apt install jq` (Debian/Ubuntu). On Windows, run Claude Code with Git Bash available.
@@ -15,6 +15,30 @@ A software development lifecycle for [Claude Code](https://claude.com/claude-cod
 | `.claude/skills/` | The ten skills, one folder each: `bootstrap`, `constitution`, `intent`, `specify`, `plan`, `decide`, `implement`, `review`, `release`, `drift`. `constitution/` and `review/` carry the pre-written baselines they start from. |
 | `.claude/hooks/` | The three guardrail hooks: `production-gate.sh`, `test-protect.sh`, `protected-paths.sh`. |
 | `.claude/settings.json` | Wires the hooks in and keeps secrets (`.env`, SSH keys, cloud credentials) unreadable. |
+| `.opencode/plugins/sdlc-guardrails.js` | OpenCode's version of the hooks: runs the same three scripts, and blocks reading secrets. |
+| `.opencode/commands/` | One file per skill, so `/intent`, `/plan` and the rest work as slash commands in OpenCode. |
+
+## Use it with OpenCode
+
+The same skills and guardrails work in [OpenCode](https://opencode.ai), versions 1 and 2. Nothing is duplicated: OpenCode reads the skills straight from `.claude/skills/`, and its plugin runs the hook scripts from `.claude/hooks/`, so a rule changed in one place applies in both tools.
+
+1. Copy **both** folders, `.claude/` and `.opencode/`, into the root of your project.
+2. Install `jq` (same commands as above). The plugin runs the hooks with bash: on Windows, install Git for Windows (`winget install Git.Git`). It uses Git Bash, not WSL's bash. If yours is somewhere unusual, set `SDLC_BASH` to the full path of `bash.exe`.
+3. Start (or restart) OpenCode in the project. It loads the plugin from `.opencode/plugins/`, the commands from `.opencode/commands/`, and the skills from `.claude/skills/` by itself.
+4. Run `/bootstrap`, then `/constitution`, then for each feature `/intent` → `/specify` → `/plan` → `/implement` → `/review` → `/release`, exactly as in Claude Code. You can also pull a skill in by name with `@intent`, `@plan` and so on.
+
+**What's different from Claude Code:**
+
+| | Claude Code | OpenCode |
+|---|---|---|
+| Project instructions | `CLAUDE.md` | Also `CLAUDE.md`: OpenCode reads it when there's no `AGENTS.md`. `/bootstrap` keeps one file for both. |
+| `/plan`'s plan mode | Entered automatically | Switch to the **plan** agent (Tab) when `/plan` asks, and back to **build** once the plan is accepted. |
+| Guardrails | `.claude/settings.json` runs the hooks | The plugin runs the same hooks before every shell, edit, write, patch and read call. |
+| Overriding a guardrail on purpose (`ALLOW_TEST_EDIT=1`, `ALLOW_PROTECTED_EDIT=1`, `RELEASE_APPROVAL=1`) | Set for one command | The plugin sees OpenCode's own environment: start OpenCode with the variable set, do the change, then restart without it. |
+
+**Limits to know about:**
+- OpenCode may not run plugin hooks for tool calls made by subagents ([opencode#5894](https://github.com/anomalyco/opencode/issues/5894)), so a subagent can get past the guardrails. Do guarded work in the main agent.
+- The plugin has been tested against OpenCode's published hook formats with a simulated host (every guardrail, both versions), but not yet inside a live OpenCode session. If a guardrail doesn't fire for you, please open an issue.
 
 ## Inspired by
 
@@ -38,6 +62,7 @@ A software development lifecycle for [Claude Code](https://claude.com/claude-cod
 - Fixed the edit hooks being silently off on Windows (`< /dev/stdin` read nothing there; they now read stdin with `cat`).
 - Added `RUNBOOK.md`, kept current by `/implement`, checked by `/release` and `/drift`.
 - Added `launch.sh`: `/bootstrap` creates it, `/implement` keeps it in step, `/release` runs it from a clean state, `/drift` flags it when it falls behind.
+- Made it work in OpenCode too: the skills load from `.claude/skills/` as they are, slash commands point at them, and a plugin runs the same hook scripts, so both tools share one set of rules.
 
 The rest of this page is the full story behind those choices.
 
